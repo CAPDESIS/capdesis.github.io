@@ -114,6 +114,7 @@
     .phone img {
       display: block;
       width: 100%;
+      height: auto;
       border-radius: 18px;
     }
     .shots {
@@ -124,7 +125,9 @@
     }
     .shots figure { margin: 0; }
     .shots img {
+      display: block;
       width: 100%;
+      height: auto;
       border-radius: 18px;
       border: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
       background: var(--card);
@@ -198,7 +201,7 @@
 <body>
   <header>
     <div class="brand">
-      <img src="icon.png" width="32" height="32" alt="">
+      <img src="icon.png" width="32" height="32" decoding="async" alt="">
       Fotos de clase
     </div>
     <nav>
@@ -219,7 +222,10 @@
         <p class="cta-note">Sale en App Store y Google Play. Sin anuncios. Sin suscripción.</p>
       </div>
       <div class="phone">
-        <img src="shots/01-materias.jpg" alt="Pantalla Materias con el semestre 2027-1 y cinco materias">
+        <picture>
+          <source srcset="shots/01-materias.webp" type="image/webp">
+          <img src="shots/01-materias.jpg" width="720" height="1564" fetchpriority="high" decoding="async" alt="Pantalla Materias con el semestre 2027-1 y cinco materias">
+        </picture>
       </div>
     </section>
 
@@ -227,15 +233,24 @@
       <h2>Así se ve</h2>
       <div class="shots">
         <figure>
-          <img src="shots/03-fotos.jpg" alt="Grid de fotos de Criptografía">
+          <picture>
+            <source srcset="shots/03-fotos.webp" type="image/webp">
+            <img src="shots/03-fotos.jpg" width="720" height="1564" loading="lazy" decoding="async" alt="Grid de fotos de Criptografía">
+          </picture>
           <figcaption>Fotos por materia</figcaption>
         </figure>
         <figure>
-          <img src="shots/05-horario.jpg" alt="Horario de la semana con bloques de color">
+          <picture>
+            <source srcset="shots/05-horario.webp" type="image/webp">
+            <img src="shots/05-horario.jpg" width="720" height="1564" loading="lazy" decoding="async" alt="Horario de la semana con bloques de color">
+          </picture>
           <figcaption>Horario de la semana</figcaption>
         </figure>
         <figure>
-          <img src="shots/04-visor.jpg" alt="Visor de una foto de pizarrón">
+          <picture>
+            <source srcset="shots/04-visor.webp" type="image/webp">
+            <img src="shots/04-visor.jpg" width="720" height="1564" loading="lazy" decoding="async" alt="Visor de una foto de pizarrón">
+          </picture>
           <figcaption>Visor, sin paywall</figcaption>
         </figure>
       </div>

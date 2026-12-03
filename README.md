@@ -15,9 +15,13 @@ Public static GitHub Pages site for **CAPDESIS**. The root page redirects to the
     ├── icon.png                # Ícono de la aplicación / App icon
     └── shots/                  # Capturas de pantalla / App screenshots
         ├── 01-materias.jpg
+        ├── 01-materias.webp
         ├── 03-fotos.jpg
+        ├── 03-fotos.webp
         ├── 04-visor.jpg
-        └── 05-horario.jpg
+        ├── 04-visor.webp
+        ├── 05-horario.jpg
+        └── 05-horario.webp
 ```
 
 ## Arquitectura estática y CSP / Static design & CSP
