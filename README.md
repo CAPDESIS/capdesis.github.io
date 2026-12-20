@@ -46,3 +46,11 @@ python3 -m http.server 8080
 ## Soporte / Support
 
 - Reportes e incidencias: [GitHub Issues](https://github.com/CAPDESIS/capdesis.github.io/issues) (no adjuntes fotos, horarios ni datos personales).
+
+## Prueba local y entrega
+
+Ejecuta `python3 -I .github/tests/test_site.py -v` desde la raíz con Python 3.9 o posterior.
+Comprueba la redirección, el acceso al aviso de privacidad, los enlaces y recursos
+locales, los fragmentos y la política de contenido sin consultar sitios externos.
+El PR a `main` y su push ejecutan la misma prueba en Linux. La publicación sigue
+a cargo de Pages. Consulta [AGENTS.md](AGENTS.md) antes de elegir la rama base.
