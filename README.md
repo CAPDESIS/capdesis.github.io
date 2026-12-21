@@ -55,3 +55,9 @@ los enlaces y recursos locales, los fragmentos y la política de contenido
 sin consultar sitios externos.
 El PR a `main` y su push ejecutan la misma prueba en Linux. La publicación sigue
 a cargo de Pages. Consulta [AGENTS.md](AGENTS.md) antes de elegir la rama base.
+
+En modo activo, `develop` recibe los PR de trabajo. El supervisor valida el lote
+antes de llegar a `main`. Comprueba que la última compilación de Pages corresponde
+al commit integrado y que el contenido público de `/`, `/photos_class/` y
+`/photos_class/privacy.html` coincide con los tres archivos HTML de ese commit.
+Si el sitio aún sirve una versión anterior, la entrega queda pendiente.
