@@ -17,6 +17,7 @@ class Page(HTMLParser):
         self.urls = []
         self.ids = set()
         self.meta = {}
+        self.named = {}
         self.tags = set()
         self.feed((ROOT / name).read_text(encoding="utf-8"))
         self.close()
@@ -28,6 +29,8 @@ class Page(HTMLParser):
             self.ids.add(fields["id"])
         if "http-equiv" in fields:
             self.meta[fields["http-equiv"].lower()] = fields["content"]
+        if "name" in fields:
+            self.named[fields["name"].lower()] = fields.get("content", "")
         for key in ("href", "src"):
             if key in fields:
                 self.urls.append(fields[key])
@@ -37,11 +40,39 @@ class Page(HTMLParser):
 
 class Site(unittest.TestCase):
     def test_navigation(self):
+        # The legacy Photos Class mirror is retired (#5): every entry point
+        # redirects to the canonical product/org sites, noindexed, instead
+        # of serving the stale 27 MXN prototype page.
         root = Page("index.html")
-        self.assertEqual(root.meta["refresh"], "0; url=photos_class/")
-        self.assertIn("photos_class/", root.urls)
-        self.assertIn("privacy.html", Page(PRODUCT).urls)
-        self.assertIn("index.html", Page(PRIVACY).urls)
+        self.assertEqual(root.meta["refresh"], "0; url=https://capdesis.com/")
+        self.assertIn("https://capdesis.com/", root.urls)
+        self.assertIn("noindex", root.named["robots"])
+        product = Page(PRODUCT)
+        self.assertEqual(
+            product.meta["refresh"], "0; url=https://classphotos.com.mx/"
+        )
+        self.assertIn("https://classphotos.com.mx/", product.urls)
+        self.assertIn("noindex", product.named["robots"])
+        privacy = Page(PRIVACY)
+        self.assertEqual(
+            privacy.meta["refresh"],
+            "0; url=https://classphotos.com.mx/privacy.html",
+        )
+        self.assertIn("https://classphotos.com.mx/privacy.html", privacy.urls)
+        self.assertIn("noindex", privacy.named["robots"])
+
+    def test_no_stale_classphotos_content(self):
+        stale = (
+            "27 MXN",
+            "1.99 USD",
+            "No hay servidor nuestro",
+            "No pedimos correo",
+        )
+        for name in ("index.html", PRODUCT, PRIVACY):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            for needle in stale:
+                with self.subTest(page=name, needle=needle):
+                    self.assertNotIn(needle, text)
 
     def test_static_pages(self):
         for name in (PRODUCT, PRIVACY):
