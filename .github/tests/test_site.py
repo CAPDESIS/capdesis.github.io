@@ -1,5 +1,9 @@
 """Offline smoke tests run against the actual GitHub Pages files."""
 
+import importlib.util
+import json
+import re
+import tempfile
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
@@ -109,6 +113,52 @@ class Site(unittest.TestCase):
                     self.assertGreater(target.stat().st_size, 0)
                     if url.fragment:
                         self.assertIn(unquote(url.fragment), Page(target).ids)
+
+    def _load_builder(self):
+        spec = importlib.util.spec_from_file_location(
+            "build_pages_site", ROOT / "scripts" / "build_pages_site.py"
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_build_pages_site_and_version_json(self):
+        builder = self._load_builder()
+        sha = "a" * 40
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "_site"
+            builder.build_site(ROOT, out, sha)
+            version = json.loads((out / "version.json").read_text(encoding="utf-8"))
+            self.assertEqual(
+                version,
+                {"sha": sha, "repo": "CAPDESIS/capdesis.github.io"},
+            )
+            for kept in ("index.html", "404.html", "photos_class/index.html", "photos_class/privacy.html"):
+                self.assertTrue((out / kept).is_file(), f"missing {kept}")
+            for excluded in (".github", "scripts", "README.md", "AGENTS.md"):
+                self.assertFalse((out / excluded).exists(), f"should exclude {excluded}")
+
+    def test_build_pages_site_rejects_bad_sha(self):
+        builder = self._load_builder()
+        with tempfile.TemporaryDirectory() as tmp:
+            for bad in ("", "abc123", "z" * 40, "a" * 39):
+                with self.subTest(sha=bad):
+                    with self.assertRaises(ValueError):
+                        builder.build_site(ROOT, Path(tmp) / "_site", bad)
+
+    def test_deploy_pages_workflow_hardening(self):
+        wf = (ROOT / ".github" / "workflows" / "deploy-pages.yml").read_text(encoding="utf-8")
+        self.assertIn("runs-on: ubuntu-latest", wf)
+        self.assertNotIn("self-hosted", wf)
+        self.assertIn("pages: write", wf)
+        self.assertIn("id-token: write", wf)
+        self.assertIn("persist-credentials: false", wf)
+        self.assertIn("scripts/build_pages_site.py", wf)
+        uses_refs = re.findall(r"uses:\s*([^\s#]+)", wf)
+        self.assertGreaterEqual(len(uses_refs), 4)
+        for ref in uses_refs:
+            with self.subTest(ref=ref):
+                self.assertRegex(ref, r"^[^@]+@[0-9a-f]{40}$")
 
 
 if __name__ == "__main__":
