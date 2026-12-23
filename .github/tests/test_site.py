@@ -7,6 +7,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = "https://capdesis.github.io/"
+NOT_FOUND = "404.html"
 PRODUCT = "photos_class/index.html"
 PRIVACY = "photos_class/privacy.html"
 
@@ -60,6 +61,11 @@ class Site(unittest.TestCase):
         )
         self.assertIn("https://classphotos.com.mx/privacy.html", privacy.urls)
         self.assertIn("noindex", privacy.named["robots"])
+        not_found = Page(NOT_FOUND)
+        self.assertIn("noindex", not_found.named["robots"])
+        self.assertNotIn("refresh", not_found.meta)
+        self.assertIn("https://capdesis.com/", not_found.urls)
+        self.assertIn("https://classphotos.com.mx/", not_found.urls)
 
     def test_no_stale_classphotos_content(self):
         stale = (
@@ -68,14 +74,14 @@ class Site(unittest.TestCase):
             "No hay servidor nuestro",
             "No pedimos correo",
         )
-        for name in ("index.html", PRODUCT, PRIVACY):
+        for name in ("index.html", NOT_FOUND, PRODUCT, PRIVACY):
             text = (ROOT / name).read_text(encoding="utf-8")
             for needle in stale:
                 with self.subTest(page=name, needle=needle):
                     self.assertNotIn(needle, text)
 
     def test_static_pages(self):
-        for name in (PRODUCT, PRIVACY):
+        for name in (NOT_FOUND, PRODUCT, PRIVACY):
             page = Page(name)
             self.assertIn("title", page.tags)
             self.assertNotIn("script", page.tags)
@@ -88,7 +94,7 @@ class Site(unittest.TestCase):
             )
 
     def test_local_files_and_fragments(self):
-        for name in ("index.html", PRODUCT, PRIVACY):
+        for name in ("index.html", NOT_FOUND, PRODUCT, PRIVACY):
             for link in Page(name).urls:
                 with self.subTest(page=name, link=link):
                     url = urlsplit(urljoin(SITE + name, link))
