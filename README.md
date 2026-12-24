@@ -40,8 +40,8 @@ python3 -m http.server 8080
 
 ## Publicación y CI / Publishing & CI
 
-- **GitHub Pages:** se publica directamente desde la rama principal sin paso de compilación (*build step*).
-- **CI:** `pages-check.yml` ejecuta `python3 -I .github/tests/test_site.py -v` en cada PR y push a `main` (incluye que ninguna página conserve el precio/textos obsoletos del espejo retirado).
+- **GitHub Pages:** `deploy-pages.yml` (`ubuntu-latest`) prepara el artefacto con `scripts/build_pages_site.py`, excluye metadatos internos (`.github/`, `scripts/`, `README.md`, `AGENTS.md`) y genera `/version.json` con el `sha` exacto desplegado desde `main`.
+- **CI:** `pages-check.yml` ejecuta `python3 -I .github/tests/test_site.py -v` y `gitleaks` (pinneado por SHA) en cada PR y push a `main` (incluye que ninguna página conserve el precio/textos obsoletos del espejo retirado).
 
 ## Soporte / Support
 
