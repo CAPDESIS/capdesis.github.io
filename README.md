@@ -8,6 +8,16 @@ Public static GitHub Pages site for **CAPDESIS**. It is only a set of redirects:
 
 ```text
 .
+├── .github/
+│   ├── tests/test_site.py      # Pruebas offline de HTML, CSP, enlaces, workflows y artefacto Pages
+│   └── workflows/
+│       ├── deploy-pages.yml    # Build y publicación de _site + /version.json en GitHub Pages
+│       ├── develop-check.yml   # Admisión de integración para PRs hacia develop/main
+│       └── pages-check.yml     # Pruebas estáticas y escaneo gitleaks en PRs y push a main
+├── scripts/
+│   └── build_pages_site.py     # Empaqueta solo los archivos publicables y sella version.json
+├── AGENTS.md                   # Reglas operativas del repositorio
+├── 404.html                    # Página 404 personalizada con enlaces a sitios canónicos
 ├── index.html                  # Redirección raíz hacia https://capdesis.com/ / Root redirect to https://capdesis.com/
 └── photos_class/
     ├── index.html              # Redirección hacia https://classphotos.com.mx/ / Redirect to https://classphotos.com.mx/
@@ -26,8 +36,8 @@ Public static GitHub Pages site for **CAPDESIS**. It is only a set of redirects:
 
 ## Arquitectura estática y CSP / Static design & CSP
 
-- **HTML puro, sin JavaScript / Pure HTML, no JavaScript:** las páginas son redirecciones ligeras (`<link rel="canonical">`, `<meta name="robots" content="noindex, follow">` y `<meta http-equiv="refresh">` con enlace visible de respaldo), sin compilación ni dependencias externas.
-- **Content Security Policy estricta / Strict CSP:** las tres páginas declaran `<meta http-equiv="Content-Security-Policy" ...>` con `default-src 'none'`, `base-uri 'none'` y `form-action 'none'`.
+- **HTML puro, sin JavaScript / Pure HTML, no JavaScript:** las páginas de redirección (`index.html`, `photos_class/index.html`, `photos_class/privacy.html`) usan `<link rel="canonical">`, `<meta name="robots" content="noindex, follow">` y `<meta http-equiv="refresh">` con enlace visible de respaldo; `404.html` enlaza a los sitios canónicos sin redirección automática. Sin compilación ni dependencias externas.
+- **Content Security Policy estricta / Strict CSP:** las cuatro páginas (`index.html`, `404.html`, `photos_class/index.html`, `photos_class/privacy.html`) declaran `<meta http-equiv="Content-Security-Policy" ...>` con `default-src 'none'`, `base-uri 'none'` y `form-action 'none'`.
 - **Sin backend ni recopilación de datos / No backend or tracking:** el sitio no sirve contenido propio ni recopila datos; solo redirige a los sitios canónicos.
 
 ## Vista previa local / Local preview
@@ -40,8 +50,8 @@ python3 -m http.server 8080
 
 ## Publicación y CI / Publishing & CI
 
-- **GitHub Pages:** `deploy-pages.yml` (`ubuntu-latest`) prepara el artefacto con `scripts/build_pages_site.py`, excluye metadatos internos (`.github/`, `scripts/`, `README.md`, `AGENTS.md`) y genera `/version.json` con el `sha` exacto desplegado desde `main`.
-- **CI:** `pages-check.yml` ejecuta `python3 -I .github/tests/test_site.py -v` y `gitleaks` (pinneado por SHA) en cada PR y push a `main` (incluye que ninguna página conserve el precio/textos obsoletos del espejo retirado).
+- **GitHub Pages:** `deploy-pages.yml` (`ubuntu-latest`) prepara el artefacto con `scripts/build_pages_site.py`, excluye metadatos internos (`.github/`, `scripts/`, `README.md`, `AGENTS.md`) y genera `/version.json` con el `sha` exacto desplegado desde `main`. Para que `/version.json` no sea sobrescrito por el flujo heredado `pages-build-deployment`, el origen de Pages en GitHub debe configurarse como **GitHub Actions** (`build_type: workflow`).
+- **CI:** `pages-check.yml` ejecuta `python3 -I .github/tests/test_site.py -v` y `gitleaks` (pinneado por SHA/SHA-256) en cada PR y push a `main` (incluye pruebas negativas de enlaces rotos, CSP y HTML malformado, además de comprobar la ausencia de textos obsoletos del espejo retirado). `develop-check.yml` valida los PRs de integración hacia `develop`/`main`.
 
 ## Soporte / Support
 
@@ -51,10 +61,11 @@ python3 -m http.server 8080
 
 Ejecuta `python3 -I .github/tests/test_site.py -v` desde la raíz con Python 3.9 o posterior.
 Comprueba las redirecciones canónicas, la ausencia de contenido obsoleto,
-los enlaces y recursos locales, los fragmentos y la política de contenido
+los enlaces y recursos locales, los fragmentos, la política de contenido,
+las pruebas negativas (enlace roto, CSP incompleta y HTML malformado),
+el empaquetado de `_site` + `/version.json` y el endurecimiento de los workflows
 sin consultar sitios externos.
-El PR a `main` y su push ejecutan la misma prueba en Linux. La publicación sigue
-a cargo de Pages. Consulta [AGENTS.md](AGENTS.md) antes de elegir la rama base.
+El PR a `main` y su push ejecutan la misma prueba en Linux. Consulta [AGENTS.md](AGENTS.md) antes de elegir la rama base.
 
 En modo activo, `develop` recibe los PR de trabajo. El supervisor valida el lote
 antes de llegar a `main`. Comprueba que la última compilación de Pages corresponde
